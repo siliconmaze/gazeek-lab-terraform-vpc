@@ -12,7 +12,7 @@ locals {
   ]...)
 
   public  = { for key, subnet in local.subnets : key => subnet if subnet.tier == "public" }
-  private = { for key, subnet in local.subnets : key => subnet if subnet.tier == "private" }
+  private = { for key, subnet in local.subnets : key => subnet if subnet.tier != "public" }
 
   # The zones that get a NAT gateway.
   nat_letters = {
@@ -62,7 +62,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# One route table for each private subnet, so each zone can use its own NAT gateway.
+# One route table for each subnet that isn't public, so each zone can use its own NAT gateway.
 resource "aws_route_table" "private" {
   for_each = local.private
 
