@@ -1,0 +1,56 @@
+# By hand, from the Actions tab: replace one resource, rebuild everything, or destroy everything.
+name: rebuild
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [replace-one, rebuild-all, destroy-all]
+      address:
+        description: "For replace-one: the address, such as aws_subnet.this[\"private-a\"]"
+        type: string
+      confirm:
+        description: "For rebuild-all and destroy-all: type the word destroy"
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: network
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "1"
+  TF_VAR_region: ${{ vars.AWS_REGION }}
+  STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+
+defaults:
+  run:
+    shell: bash # this form turns on pipefail, so a failed check piped into tee still fails the job
+    working-directory: network
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    environment: network
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.4
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: ../scripts/init.sh
+      - name: Run
+        env: # inputs go in through variables, so nobody can slip a command into the script
+          ACTION: ${{ inputs.action }}
+          ADDRESS: ${{ inputs.address }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: ../scripts/rebuild.sh

@@ -1,0 +1,47 @@
+# On a pull request: show what would change. Stops if anything would be deleted, unless the pull request has the
+# allow-destroy label.
+name: plan
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  id-token: write # lets the job sign in to AWS without a stored key
+
+env:
+  TF_IN_AUTOMATION: "1"
+  TF_VAR_region: ${{ vars.AWS_REGION }}
+  STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+
+defaults:
+  run:
+    shell: bash # this form turns on pipefail, so a failed check piped into tee still fails the job
+    working-directory: network
+
+jobs:
+  plan:
+    # A pull request from a fork gets no AWS access, so there is nothing to run.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.4
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: ../scripts/init.sh
+      - run: terraform fmt -check -recursive ..
+      - run: terraform validate -no-color
+      - name: Plan
+        # The plan role can't write the state or its lock file, so it plans without the lock.
+        run: terraform plan -input=false -no-color -lock=false -out=pr.tfplan
+      - name: Check for deletions
+        env:
+          ALLOW_DESTROY: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destroy') }}
+        run: ../scripts/check-plan.sh pr.tfplan | tee -a "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@
 # drift.sh: has anything changed outside Terraform? Exit 0: no. Exit 2: yes. Anything else: the check itself failed.
 # Run it in the folder with the Terraform files.
 set -euo pipefail
-terraform plan -refresh-only -input=false -no-color -lock-timeout=5m -out=drift.tfplan >/dev/null
+terraform plan -refresh-only -input=false -no-color -lock=false -out=drift.tfplan >/dev/null
 trap 'rm -f drift.tfplan' EXIT
 
 report=$(terraform show -json drift.tfplan | jq -r '
