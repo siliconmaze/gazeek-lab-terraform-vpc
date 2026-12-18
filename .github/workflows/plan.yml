@@ -35,6 +35,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true # anyone can read the logs of a public repo
       - run: ../scripts/init.sh
       - run: terraform fmt -check -recursive ..
       - run: terraform validate -no-color
