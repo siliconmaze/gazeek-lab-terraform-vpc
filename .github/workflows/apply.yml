@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths: ["network/**", ".github/workflows/apply.yml"]
+  workflow_dispatch: # start it by hand to put drift right
 
 permissions:
   contents: read
