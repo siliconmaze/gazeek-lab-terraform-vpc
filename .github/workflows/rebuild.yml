@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: network
-  cancel-in-progress: false
+  queue: max # without this, GitHub keeps only the newest waiting run and cancels the others
 
 env:
   TF_IN_AUTOMATION: "1"
