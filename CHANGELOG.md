@@ -12,6 +12,9 @@ This project uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 - Shared S3 backend setup guidance for multiple machines.
 - Documentation for `terraform init -reconfigure` and `terraform state list`.
 - Argument validation and a usage message for `scripts/check-plan.sh`.
+- A dedicated `scripts/destroy.sh` for destroying the complete Terraform-managed VPC with explicit confirmation.
+- README guidance that recommends the pull-request and `allow-destroy` workflow over direct local destruction.
+- README instructions for making destructive changes on a feature branch and reviewing them through a pull request.
 
 ## [0.1.0] - 2026-12-19
 

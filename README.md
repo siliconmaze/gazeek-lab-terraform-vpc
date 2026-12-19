@@ -90,6 +90,34 @@ option replaces this machine's local backend settings with the existing S3 state
 not create or change AWS resources. `terraform state list` verifies that Terraform found the shared existing state.
 `terraform plan` calculates proposed changes, while `terraform apply` actually changes AWS resources.
 
+To destroy every resource managed by this state from a local machine:
+
+```bash
+cd network
+../scripts/destroy.sh destroy
+```
+
+The script requires explicit confirmation and refuses to run without the `destroy` argument or `CONFIRM=destroy`.
+
+For normal destructive changes, prefer the pull-request approach: open a PR, inspect the Terraform plan, and add the
+`allow-destroy` GitHub label if deletion or replacement is intentional. This provides a reviewable record and still
+requires approval through the `network` environment before GitHub Actions applies the change. Use the local destroy
+script only when deliberate whole-state destruction is needed outside the normal PR and approval workflow.
+
+Make destructive Terraform changes on a feature branch rather than editing `main` directly:
+
+```bash
+git switch -c change-vpc
+# Edit the Terraform configuration.
+git add network
+git commit -m "feat: change the VPC"
+git push -u origin change-vpc
+```
+
+Open a pull request from `change-vpc` to `main`. GitHub Actions will show the plan in the PR. If the plan deletes or
+replaces resources, review it and add the `allow-destroy` label. Merge it only after the expected change is approved;
+the `apply` workflow on `main` will then wait for the `network` environment reviewer.
+
 ## Cost
 
 The VPC, subnets, route tables and internet gateway are free. NAT gateways are not, so `nat` is `none` unless you change it.
