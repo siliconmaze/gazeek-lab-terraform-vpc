@@ -15,6 +15,32 @@ so there's no HCP Terraform account.
 
 Use an AWS account that has nothing else in it. The apply role can change every VPC in its Region.
 
+Every machine used to run Terraform needs its own local AWS CLI configuration and credentials. AWS SSO is recommended,
+but not required. You can use any valid AWS credential source; if using AWS SSO:
+
+```bash
+# Optional: configure AWS SSO with a named local profile.
+#aws configure sso --profile YOUR-PROFILE
+# Optional: sign in to AWS SSO for that profile.
+#aws sso login --profile YOUR-PROFILE
+# Optional: make this profile the default for subsequent AWS and Terraform commands.
+export AWS_PROFILE=YOUR-PROFILE
+# Verify that the active AWS credentials are valid.
+aws sts get-caller-identity
+```
+
+```json
+{
+    "UserId": "AIDAxxxxxxxxxxxxxxxxxxx",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/xxxxxxxx"
+}
+```
+
+For a profile containing long-lived access keys, use `aws configure --profile YOUR-PROFILE`. Do not copy
+`AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` values into this repository. Keep AWS credentials under `~/.aws/`
+on the local machine and verify the active identity with `aws sts get-caller-identity`.
+
 1. Create your own copy of this repo on GitHub, and clone it. Keep it public, or use GitHub Enterprise: on other plans a
    private repo can't make a person approve a change.
 2. Create the bucket and roles:
@@ -45,13 +71,24 @@ Use an AWS account that has nothing else in it. The apply role can change every 
 
 ## Run it without GitHub
 
+The S3 backend does not move between machines automatically. On each machine that should share the state, copy
+`backend.hcl.example` to `backend.hcl`, then set the existing state bucket name, key and Region. `backend.hcl` is
+ignored by Git and must contain no AWS credentials. It only identifies the shared S3 state.
+
 ```bash
 cd network
-cp backend.hcl.example backend.hcl   # put your bucket's name in it
-terraform init -backend-config=backend.hcl
+cp backend.hcl.example backend.hcl
+# Edit bucket, key and region for the existing backend.
+terraform init -reconfigure -backend-config=backend.hcl
+terraform state list
 terraform plan -out=my.tfplan
 ../scripts/check-plan.sh my.tfplan
 ```
+
+Run these commands from `network/`: Terraform reads configuration only from the current directory. The `-reconfigure`
+option replaces this machine's local backend settings with the existing S3 state configured in `backend.hcl`; it does
+not create or change AWS resources. `terraform state list` verifies that Terraform found the shared existing state.
+`terraform plan` calculates proposed changes, while `terraform apply` actually changes AWS resources.
 
 ## Cost
 
