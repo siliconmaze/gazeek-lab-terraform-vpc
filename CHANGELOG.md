@@ -16,6 +16,11 @@ This project uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 - README guidance that recommends the pull-request and `allow-destroy` workflow over direct local destruction.
 - README instructions for making destructive changes on a feature branch and reviewing them through a pull request.
 
+### Changed
+
+- README: start the first `apply` by hand, approve in a web browser, how runs queue, and turn off `drift` when you remove
+  everything. All from a full test on GitHub and real AWS.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

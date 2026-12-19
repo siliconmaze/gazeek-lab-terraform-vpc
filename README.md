@@ -58,6 +58,8 @@ on the local machine and verify the active identity with `aws sts get-caller-ide
    `secret_` and `variable_` at the start of each name).
 4. Create an environment called `network`. Add yourself as a required reviewer, and allow only the `main` branch to use it.
 5. Create a label called `allow-destroy`.
+6. Build the network: Actions, `apply`, **Run workflow**. When the plan is ready, open the run in a web browser, choose
+   **Review deployments** and approve it. The GitHub phone app may not let you approve.
 
 ## Use it
 
@@ -68,6 +70,9 @@ on the local machine and verify the active identity with `aws sts get-caller-ide
 | Replace one resource | Actions, `rebuild`, `replace-one` |
 | Rebuild or remove everything | Actions, `rebuild`, `rebuild-all` or `destroy-all`, and type `destroy` |
 | Check for changes made by hand | Runs every night, or Actions, `drift` |
+
+Only one run works at a time. A run that waits for approval holds up the ones behind it, the nightly check included.
+GitHub can start the nightly check hours late.
 
 ## Run it without GitHub
 
@@ -129,5 +134,5 @@ This project uses Semantic Versioning. The current version is recorded in `VERSI
 
 ## Remove it
 
-Run `rebuild` with `destroy-all`. Then empty the state bucket, every version included, and run `terraform destroy` in
-`bootstrap`.
+Run `rebuild` with `destroy-all`, and turn off the `drift` workflow in the Actions tab. Then empty the state bucket,
+every version included, and run `terraform destroy` in `bootstrap`.
