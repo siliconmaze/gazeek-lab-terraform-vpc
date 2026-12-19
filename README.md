@@ -94,6 +94,11 @@ not create or change AWS resources. `terraform state list` verifies that Terrafo
 
 The VPC, subnets, route tables and internet gateway are free. NAT gateways are not, so `nat` is `none` unless you change it.
 
+## Versioning
+
+This project uses Semantic Versioning. The current version is recorded in `VERSION`, and notable changes are listed in
+`CHANGELOG.md`. Releases use tags in the form `vMAJOR.MINOR.PATCH`, for example `v0.1.0`.
+
 ## Remove it
 
 Run `rebuild` with `destroy-all`. Then empty the state bucket, every version included, and run `terraform destroy` in

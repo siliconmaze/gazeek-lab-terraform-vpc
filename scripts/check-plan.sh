@@ -2,6 +2,16 @@
 # check-plan.sh <plan file>: say what a saved plan will do, and stop if it deletes anything.
 # Set ALLOW_DESTROY=true to let deletions through. Run it in the folder the plan was made in.
 set -euo pipefail
+
+if [ "$#" -ne 1 ]; then
+  echo "Usage: ../scripts/check-plan.sh <plan file>" >&2
+  exit 1
+fi
+if [ ! -f "$1" ]; then
+  echo "Stopped: plan file not found: $1" >&2
+  exit 1
+fi
+
 plan=$(terraform show -json "$1")
 
 list() { jq -r "[.resource_changes[]? | select(.change.actions | $1) | .address] | sort | .[] | \"- \" + ." <<<"$plan"; }
