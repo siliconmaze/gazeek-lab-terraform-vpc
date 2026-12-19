@@ -37,7 +37,7 @@ variable "tiers" {
   type        = map(number)
   default = {
     public  = 0
-    private = 8
+    private = 12
   }
 }
 
